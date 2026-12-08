@@ -1,0 +1,252 @@
+{% extends "showroom/base.html" %}
+{% load static %}
+
+{% block title %}{{ showroom.name }} — Curated Bicycle Showroom{% endblock %}
+
+{% block content %}
+<!-- =======================================================================
+     HERO SECTION
+     ======================================================================= -->
+<section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-inner">
+        <p class="eyebrow">Curated Bicycle Showroom &bull; Est. Placeholder</p>
+        <h1 id="hero-title" class="hero-title">
+            Timeless Frames,<br>Built for the Open Road
+        </h1>
+        <div class="ornament-rule" aria-hidden="true">
+            <span></span><em>◆</em><span></span>
+        </div>
+        <p class="hero-lead">
+            Welcome to {{ showroom.name }}, an independent showroom dedicated to
+            hand-finished steel roadsters, long-distance randonneurs, and understated
+            everyday bicycles. Inspect our floor models below or arrange a private fitting.
+        </p>
+        <div class="hero-actions">
+            <a href="#collection" class="btn btn-primary">Explore the Collection</a>
+            <a href="#contact" class="btn btn-link">Arrange a Viewing</a>
+        </div>
+    </div>
+</section>
+
+<!-- =======================================================================
+     BIKE GALLERY SECTION
+     ======================================================================= -->
+<section id="collection" class="section section-collection" aria-labelledby="collection-title">
+    <div class="container">
+        <header class="section-header">
+            <p class="eyebrow">Showroom Floor</p>
+            <h2 id="collection-title" class="section-title">The Bicycle Collection</h2>
+            <div class="ornament-rule" aria-hidden="true">
+                <span></span><em>◆</em><span></span>
+            </div>
+            <p class="section-intro">
+                Each bicycle below is a sample showroom entry that can be edited or replaced
+                at any time via the Django Admin. Select any model to view full specifications.
+            </p>
+        </header>
+
+        {% if bikes %}
+            <div class="bike-grid">
+                {% for bike in bikes %}
+                    <article class="bike-card">
+                        <a href="{{ bike.get_absolute_url }}" class="bike-card-media">
+                            {% if bike.image %}
+                                <img
+                                    src="{{ bike.image.url }}"
+                                    alt="{{ bike.name }} — {{ bike.frame_type }}"
+                                    loading="lazy"
+                                >
+                            {% else %}
+                                <img
+                                    src="{% static 'showroom/img/bike-placeholder.svg' %}"
+                                    alt="{{ bike.name }} placeholder illustration"
+                                    loading="lazy"
+                                >
+                            {% endif %}
+                        </a>
+
+                        <div class="bike-card-body">
+                            <div class="bike-card-meta">
+                                <span class="bike-category">{{ bike.category }}</span>
+                                <span class="bike-price">${{ bike.price|floatformat:0 }}</span>
+                            </div>
+
+                            <h3 class="bike-card-title">
+                                <a href="{{ bike.get_absolute_url }}">{{ bike.name }}</a>
+                            </h3>
+
+                            <dl class="bike-key-specs">
+                                <div class="spec-row">
+                                    <dt>Frame</dt>
+                                    <dd>{{ bike.frame_type }}</dd>
+                                </div>
+                                <div class="spec-row">
+                                    <dt>Drivetrain</dt>
+                                    <dd>{{ bike.drivetrain }}</dd>
+                                </div>
+                                <div class="spec-row">
+                                    <dt>Weight</dt>
+                                    <dd>{{ bike.weight }}</dd>
+                                </div>
+                            </dl>
+
+                            <a href="{{ bike.get_absolute_url }}" class="bike-card-link">
+                                View Full Specifications <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No bicycles are currently listed in the showroom. Add models in the <a href="{% url 'admin:index' %}">Django Admin</a>.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- =======================================================================
+     ABOUT SECTION (Placeholder showroom story — edit to match your shop)
+     ======================================================================= -->
+<section id="about" class="section section-surface" aria-labelledby="about-title">
+    <div class="container">
+        <header class="section-header">
+            <p class="eyebrow">The Atelier</p>
+            <h2 id="about-title" class="section-title">About {{ showroom.name }}</h2>
+            <div class="ornament-rule" aria-hidden="true">
+                <span></span><em>◆</em><span></span>
+            </div>
+        </header>
+
+        <div class="about-layout">
+            <div class="about-prose">
+                <p class="lead-paragraph">
+                    Founded on the belief that a well-proportioned bicycle should endure for decades,
+                    {{ showroom.name }} curates classic steel and all-road machines built for poise,
+                    serviceability, and quiet elegance.
+                </p>
+                <p>
+                    <em>Placeholder Note:</em> Replace this section with your showroom&rsquo;s own story,
+                    frame-building partners, and service philosophy. Every bicycle in our floor
+                    collection is assembled in-house, fitted to the rider&rsquo;s posture, and supported
+                    with seasonal mechanical care.
+                </p>
+            </div>
+
+            <div class="about-pillars">
+                <div class="pillar">
+                    <h3>Thoughtful Geometry</h3>
+                    <p>Frames selected for balanced handling, fender clearance, and long-haul comfort rather than fleeting trends.</p>
+                </div>
+                <div class="pillar">
+                    <h3>By-Appointment Fitting</h3>
+                    <p>Unrushed consultations to match frame reach, saddle height, and gearing to the roads you actually ride.</p>
+                </div>
+                <div class="pillar">
+                    <h3>Serviceable Components</h3>
+                    <p>Standardized bearings, hand-tensioned wheels, and mechanical drivetrains chosen for years of dependable riding.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =======================================================================
+     CONTACT SECTION (Placeholder details + working Inquiry Form)
+     ======================================================================= -->
+<section id="contact" class="section section-contact" aria-labelledby="contact-title">
+    <div class="container">
+        <header class="section-header">
+            <p class="eyebrow">Visit &amp; Enquire</p>
+            <h2 id="contact-title" class="section-title">Contact the Showroom</h2>
+            <div class="ornament-rule" aria-hidden="true">
+                <span></span><em>◆</em><span></span>
+            </div>
+            <p class="section-intro">
+                Visit us in person to inspect a frame, or send an inquiry below to reserve a test ride.
+            </p>
+        </header>
+
+        <div class="contact-layout">
+            <aside class="contact-details" aria-label="Showroom address and hours">
+                <div class="detail-block">
+                    <h3>Showroom Address</h3>
+                    <p>
+                        {{ showroom.address_line_1 }}<br>
+                        {{ showroom.address_line_2 }}
+                    </p>
+                </div>
+
+                <div class="detail-block">
+                    <h3>Opening Hours</h3>
+                    <dl class="hours-list">
+                        {% for day, hours in showroom.hours %}
+                            <div class="hours-row">
+                                <dt>{{ day }}</dt>
+                                <dd>{{ hours }}</dd>
+                            </div>
+                        {% endfor %}
+                    </dl>
+                </div>
+
+                <div class="detail-block">
+                    <h3>Direct Desk</h3>
+                    <p>
+                        Telephone: {{ showroom.phone }}<br>
+                        Email: <a href="mailto:{{ showroom.email }}">{{ showroom.email }}</a>
+                    </p>
+                    <p class="placeholder-note">
+                        Placeholder contact details — update in <code>showroom/views.py</code>.
+                    </p>
+                </div>
+            </aside>
+
+            <div class="contact-form-panel">
+                {% if messages %}
+                    <div class="messages" role="status" aria-live="polite">
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags|default:'info' }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'showroom:home' %}#contact" class="contact-form" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-error">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        <div class="form-field {% if field.errors %}has-error{% endif %}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <ul class="field-errors">
+                                    {% for error in field.errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-primary btn-full">Submit Enquiry</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+    {% if scroll_to_contact %}
+        <script>
+            document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+        </script>
+    {% endif %}
+{% endblock %}

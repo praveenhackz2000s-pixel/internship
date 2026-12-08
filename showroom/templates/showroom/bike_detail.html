@@ -1,0 +1,132 @@
+{% extends "showroom/base.html" %}
+{% load static %}
+
+{% block title %}{{ bike.name }} — {{ showroom.name }}{% endblock %}
+{% block meta_description %}{{ bike.name }} ({{ bike.frame_type }}, {{ bike.drivetrain }}) — ${{ bike.price|floatformat:0 }} at {{ showroom.name }}.{% endblock %}
+
+{% block content %}
+<article class="detail-page">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'showroom:home' %}#collection">&larr; Return to Showroom Collection</a>
+        </nav>
+
+        <div class="detail-hero">
+            <div class="detail-media">
+                {% if bike.image %}
+                    <img
+                        src="{{ bike.image.url }}"
+                        alt="{{ bike.name }} — {{ bike.frame_type }}"
+                    >
+                {% else %}
+                    <img
+                        src="{% static 'showroom/img/bike-placeholder.svg' %}"
+                        alt="{{ bike.name }} placeholder illustration"
+                    >
+                {% endif %}
+            </div>
+
+            <div class="detail-summary">
+                <p class="eyebrow">{{ bike.category }}</p>
+                <h1 class="detail-title">{{ bike.name }}</h1>
+                {% if bike.tagline %}
+                    <p class="detail-tagline">{{ bike.tagline }}</p>
+                {% endif %}
+
+                <p class="detail-price">${{ bike.price|floatformat:2 }}</p>
+
+                <div class="detail-divider" aria-hidden="true"></div>
+
+                <p class="detail-description">{{ bike.description }}</p>
+
+                <dl class="detail-highlights">
+                    <div class="highlight-item">
+                        <dt>Frame</dt>
+                        <dd>{{ bike.frame_type }}</dd>
+                    </div>
+                    <div class="highlight-item">
+                        <dt>Drivetrain</dt>
+                        <dd>{{ bike.drivetrain }}</dd>
+                    </div>
+                    <div class="highlight-item">
+                        <dt>Complete Weight</dt>
+                        <dd>{{ bike.weight }}</dd>
+                    </div>
+                </dl>
+
+                <div class="detail-actions">
+                    <a href="{% url 'showroom:home' %}?bike={{ bike.slug }}#contact" class="btn btn-primary">
+                        Enquire About This Model
+                    </a>
+                    <a href="{% url 'showroom:home' %}#collection" class="btn btn-link">
+                        All Bicycles
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full Specifications Band -->
+    <section class="section section-surface detail-specs-section" aria-labelledby="specs-heading">
+        <div class="container container-narrow">
+            <header class="section-header">
+                <p class="eyebrow">Technical Sheet</p>
+                <h2 id="specs-heading" class="section-title">Full Specifications</h2>
+                <div class="ornament-rule" aria-hidden="true">
+                    <span></span><em>◆</em><span></span>
+                </div>
+            </header>
+
+            <dl class="full-spec-table">
+                {% for label, value in specifications %}
+                    <div class="full-spec-row">
+                        <dt>{{ label }}</dt>
+                        <dd>{{ value }}</dd>
+                    </div>
+                {% endfor %}
+            </dl>
+        </div>
+    </section>
+
+    <!-- Further Models -->
+    {% if related_bikes %}
+        <section class="section detail-related" aria-labelledby="related-heading">
+            <div class="container">
+                <header class="section-header">
+                    <p class="eyebrow">Continue Browsing</p>
+                    <h2 id="related-heading" class="section-title">Further Models in the Showroom</h2>
+                    <div class="ornament-rule" aria-hidden="true">
+                        <span></span><em>◆</em><span></span>
+                    </div>
+                </header>
+
+                <div class="bike-grid">
+                    {% for item in related_bikes %}
+                        <article class="bike-card">
+                            <a href="{{ item.get_absolute_url }}" class="bike-card-media">
+                                {% if item.image %}
+                                    <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">
+                                {% else %}
+                                    <img src="{% static 'showroom/img/bike-placeholder.svg' %}" alt="{{ item.name }}" loading="lazy">
+                                {% endif %}
+                            </a>
+                            <div class="bike-card-body">
+                                <div class="bike-card-meta">
+                                    <span class="bike-category">{{ item.category }}</span>
+                                    <span class="bike-price">${{ item.price|floatformat:0 }}</span>
+                                </div>
+                                <h3 class="bike-card-title">
+                                    <a href="{{ item.get_absolute_url }}">{{ item.name }}</a>
+                                </h3>
+                                <a href="{{ item.get_absolute_url }}" class="bike-card-link">
+                                    View Full Specifications <span aria-hidden="true">&rarr;</span>
+                                </a>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    {% endif %}
+</article>
+{% endblock %}
