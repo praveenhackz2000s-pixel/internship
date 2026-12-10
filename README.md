@@ -1,4 +1,4 @@
-# Alder & Spokes — Classic Bicycle Showroom (Django MVP)
+# Parameshwaran Cycles — Classic Bicycle Showroom (Django MVP)
 
 A minimal, responsive, single-page bicycle showroom built with Python and Django, styled with a classical editorial aesthetic and a restrained 4-colour palette.
 
