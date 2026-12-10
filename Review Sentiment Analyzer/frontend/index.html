@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Review Sentiment Analyzer — ML Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">RS</div>
+        <div>
+          <h1 class="brand-title">Review Sentiment Analyzer</h1>
+          <p class="brand-sub">TF-IDF + Logistic Regression &bull; FastAPI Dashboard</p>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#single-analysis">Single Review</a>
+        <a href="#batch-analysis">Batch Analysis</a>
+        <a href="#model-performance">Model Performance</a>
+        <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener noreferrer" data-docs-link>API Docs</a>
+        <span id="healthPill" class="health-pill" aria-live="polite">
+          <span class="health-dot"></span>
+          <span id="healthText">Checking API...</span>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Section 1: Single Review Sentiment Analysis -->
+    <section id="single-analysis" class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Single-Review Sentiment Analysis</h2>
+          <p class="section-desc">
+            Enter a customer review to classify it as Positive 😊, Neutral 😐, or Negative 😠 using the trained model.
+          </p>
+        </div>
+      </div>
+
+      <form id="singleReviewForm" novalidate>
+        <label for="reviewInput" class="hidden">Customer Review</label>
+        <textarea
+          id="reviewInput"
+          placeholder="Paste or type a customer review here (e.g., 'The room was spotless and the staff were very helpful!')..."
+          maxlength="10500"
+        ></textarea>
+
+        <div class="input-meta">
+          <span id="charCounter" class="char-counter">0 / 10,000 characters</span>
+          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              data-sample-review="The hotel room was spotless, breakfast was delicious, and the staff were wonderfully helpful!"
+            >
+              Try Positive Sample
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              data-sample-review="Location was convenient, however the room was a bit small and Wi-Fi was slow."
+            >
+              Try Neutral Sample
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              data-sample-review="Terrible experience. Rude staff, dirty bathroom, and nothing worked properly."
+            >
+              Try Negative Sample
+            </button>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" id="analyzeBtn" class="btn btn-primary">
+            <span id="analyzeSpinner" class="spinner hidden" aria-hidden="true"></span>
+            <span id="analyzeBtnText">Analyze Review</span>
+          </button>
+          <button type="button" id="clearSingleBtn" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+
+      <div id="singleError" class="alert alert-error hidden" role="alert"></div>
+
+      <div id="singleEmptyState" class="empty-state">
+        No review analyzed yet. Enter a review above and click <strong>Analyze Review</strong> to see the predicted sentiment and class probabilities.
+      </div>
+
+      <div id="singleResultPanel" class="result-panel hidden" aria-live="polite">
+        <div class="result-top">
+          <div id="singleBadgeHost"></div>
+          <div class="confidence-box">
+            <div id="singleConfidenceValue" class="confidence-value">—</div>
+            <div class="confidence-note">Model probability estimate (not a guarantee of correctness)</div>
+          </div>
+        </div>
+
+        <div id="singleProbList" class="prob-list"></div>
+      </div>
+    </section>
+
+    <!-- Section 2: Batch Analysis (CSV Upload + Multi-Review) -->
+    <section id="batch-analysis" class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Batch Review Analysis</h2>
+          <p class="section-desc">
+            Upload a CSV file with a column named <code>text</code> or paste multiple reviews to analyze them in bulk.
+          </p>
+        </div>
+        <button type="button" id="downloadCsvBtn" class="btn btn-primary hidden">
+          Download Predictions CSV
+        </button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" id="tabCsvBtn" class="tab-btn active" role="tab">CSV Upload</button>
+        <button type="button" id="tabTextBtn" class="tab-btn" role="tab">Multi-Review Paste</button>
+      </div>
+
+      <div id="panelCsvUpload">
+        <div id="csvDropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload CSV file">
+          <p class="dropzone-title">Drag and drop your CSV file here, or click to browse</p>
+          <p class="dropzone-sub">
+            Required: UTF-8 <code>.csv</code> file containing a column named <code>text</code>. All original columns are preserved.
+          </p>
+          <p id="selectedFileName" class="dropzone-sub"></p>
+        </div>
+        <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden" />
+      </div>
+
+      <div id="panelTextBatch" class="hidden">
+        <textarea
+          id="batchTextInput"
+          placeholder="Enter one customer review per line..."
+        ></textarea>
+        <div class="actions-row">
+          <button type="button" id="analyzeBatchTextBtn" class="btn btn-primary">Analyze Batch</button>
+        </div>
+      </div>
+
+      <div id="batchLoading" class="empty-state hidden">
+        Processing reviews via the FastAPI model service...
+      </div>
+
+      <div id="batchError" class="alert alert-error hidden" role="alert"></div>
+
+      <div id="batchEmptyState" class="empty-state">
+        Upload a CSV file or paste multiple reviews to view sentiment counts, distribution, and downloadable results.
+      </div>
+
+      <div id="batchResults" class="hidden" aria-live="polite">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Processed</div>
+            <div id="batchTotalCount" class="stat-value">0</div>
+          </div>
+          <div class="stat-card positive">
+            <div class="stat-label">Positive 😊</div>
+            <div id="batchPositiveCount" class="stat-value">0</div>
+          </div>
+          <div class="stat-card neutral">
+            <div class="stat-label">Neutral 😐</div>
+            <div id="batchNeutralCount" class="stat-value">0</div>
+          </div>
+          <div class="stat-card negative">
+            <div class="stat-label">Negative 😠</div>
+            <div id="batchNegativeCount" class="stat-value">0</div>
+          </div>
+        </div>
+
+        <div class="dist-bar" aria-label="Batch sentiment distribution">
+          <div id="segPositive" class="dist-seg positive" style="width: 0%"></div>
+          <div id="segNeutral" class="dist-seg neutral" style="width: 0%"></div>
+          <div id="segNegative" class="dist-seg negative" style="width: 0%"></div>
+        </div>
+        <p id="batchPreviewNote" class="section-desc"></p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Review Text</th>
+                <th>Predicted Sentiment</th>
+                <th>Confidence Estimate</th>
+              </tr>
+            </thead>
+            <tbody id="batchPreviewBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Model Performance & Info -->
+    <section id="model-performance" class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Model Information &amp; Evaluation Metrics</h2>
+          <p class="section-desc">
+            Live metadata and evaluation results loaded directly from <code>GET /model-info</code>.
+          </p>
+        </div>
+      </div>
+
+      <div id="modelInfoError" class="alert alert-error hidden" role="alert"></div>
+
+      <div id="modelInfoContent" class="hidden">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Selected Model</div>
+            <div id="infoModelName" class="stat-value" style="font-size: 1.05rem;">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">TF-IDF Vocabulary Size</div>
+            <div id="infoVocabSize" class="stat-value">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Validation Accuracy</div>
+            <div id="infoValAccuracy" class="stat-value">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Validation Macro F1</div>
+            <div id="infoValMacroF1" class="stat-value">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Test Accuracy (n=94)</div>
+            <div id="infoTestAccuracy" class="stat-value">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Test Macro F1 (n=94)</div>
+            <div id="infoTestMacroF1" class="stat-value">—</div>
+          </div>
+        </div>
+
+        <div style="margin-top: 1rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <span class="stat-label">Supported Classes:</span>
+          <div id="infoClassesHost" style="display: flex; gap: 0.45rem; flex-wrap: wrap;"></div>
+        </div>
+
+        <div class="model-grid">
+          <div class="subcard">
+            <h3>Held-Out Test Per-Class Metrics</h3>
+            <div class="table-wrap" style="margin-top: 0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sentiment</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1</th>
+                    <th>Support</th>
+                  </tr>
+                </thead>
+                <tbody id="perClassMetricsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="subcard">
+            <h3>Held-Out Test Confusion Matrix</h3>
+            <div class="table-wrap" style="margin-top: 0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>True \ Pred</th>
+                    <th>Negative</th>
+                    <th>Neutral</th>
+                    <th>Positive</th>
+                  </tr>
+                </thead>
+                <tbody id="confusionMatrixBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Review Sentiment Analyzer &bull; Dataset: <code>sabulaban/reviews_sentiment</code></span>
+      <span>
+        Model: TF-IDF + Logistic Regression &bull;
+        <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener noreferrer" data-docs-link>Swagger API Docs</a>
+      </span>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
